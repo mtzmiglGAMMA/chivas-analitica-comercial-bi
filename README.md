@@ -5,7 +5,7 @@
 **Contacto:** `mtz.migl@gmail.com` · [ORCID](https://orcid.org/0000-0002-8472-7295) · Zapopan / Guadalajara, Jalisco, México
 
 > **Dashboard Interactivo en Vivo (GitHub Pages):** https://mtzmiglgamma.github.io/chivas-analitica-comercial-bi/ 
-> *(Una vez activado GitHub Pages, reemplaza esta línea por tu enlace: `https://<tu-usuario>.github.io/<nombre-del-repo>/`)*
+
 
 ---
 
