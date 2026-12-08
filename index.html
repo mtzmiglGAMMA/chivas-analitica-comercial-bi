@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analítica Comercial, Afición y Patrocinadores | Estadio Akron — Portafolio BI</title>
+<style>
+  :root {
+    --navy: #0F2447;
+    --navy-light: #1B3A6B;
+    --red: #C8102E;
+    --red-soft: #FDECEF;
+    --bg: #F4F6FA;
+    --card: #FFFFFF;
+    --text: #1E293B;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --green: #0F766E;
+    --amber: #B45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .topbar {
+    background: linear-gradient(135deg, var(--navy) 0%, #16325F 70%, #241935 100%);
+    color: #FFF;
+    padding: 22px 28px;
+    border-bottom: 4px solid var(--red);
+  }
+  .topbar-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(200, 16, 46, 0.25);
+    border: 1px solid rgba(255,255,255,0.28);
+    color: #FFD6DC;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .topbar h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .topbar p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #CBD5E1;
+  }
+  .author-box {
+    text-align: right;
+    font-size: 12.5px;
+    color: #E2E8F0;
+  }
+  .author-box strong { display: block; color: #FFF; font-size: 14px; }
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 20px 24px 40px;
+  }
+  .notice {
+    background: #FFF;
+    border-left: 4px solid var(--navy);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: #334155;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(15,36,71,0.05);
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    background: var(--card);
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+    align-items: end;
+  }
+  .filter-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 5px;
+    letter-spacing: 0.4px;
+  }
+  .filter-group select, .filter-group input[type=range] {
+    width: 100%;
+  }
+  select {
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid #CBD5E1;
+    background: #FFF;
+    font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .btn-reset {
+    background: var(--navy);
+    color: #FFF;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-reset:hover { background: var(--red); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--navy);
+    box-shadow: 0 1px 4px rgba(15,36,71,0.04);
+  }
+  .kpi-card.accent { border-top-color: var(--red); }
+  .kpi-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.4px;
+  }
+  .kpi-value {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 5px 0 3px;
+    letter-spacing: -0.5px;
+  }
+  .kpi-card.accent .kpi-value { color: var(--red); }
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .author-box { text-align: left; }
+  }
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    padding: 18px 20px;
+    box-shadow: 0 1px 4px rgba(15,36,71,0.04);
+  }
+  .card h2 {
+    margin: 0 0 4px;
+    font-size: 15.5px;
+    color: var(--navy);
+  }
+  .card .subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 14px;
+  }
+
+  /* Bar charts */
+  .bar-row {
+    margin-bottom: 11px;
+  }
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    margin-bottom: 4px;
+  }
+  .bar-head strong { color: var(--text); }
+  .bar-head span { color: var(--muted); font-weight: 600; }
+  .bar-track {
+    background: #E2E8F0;
+    height: 11px;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--navy) 0%, var(--navy-light) 100%);
+    transition: width 0.3s ease;
+  }
+  .bar-fill.red {
+    background: linear-gradient(90deg, #A30D25 0%, var(--red) 100%);
+  }
+
+  /* Simulator */
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 780px) { .sim-grid { grid-template-columns: 1fr; } }
+  .sim-controls {
+    display: grid;
+    gap: 11px;
+  }
+  .sim-result {
+    background: linear-gradient(145deg, #0F2447 0%, #193768 100%);
+    color: #FFF;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .sim-result .sim-kpi-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 10px 0 12px;
+  }
+  .sim-mini {
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .sim-mini span { display: block; font-size: 11px; color: #CBD5E1; text-transform: uppercase; }
+  .sim-mini strong { font-size: 19px; color: #FFF; }
+  .sim-rec {
+    background: rgba(200,16,46,0.22);
+    border-left: 3px solid #FF6B81;
+    padding: 9px 11px;
+    border-radius: 6px;
+    font-size: 12.2px;
+    color: #F8FAFC;
+  }
+
+  /* Timeline SVG */
+  .svg-wrap { width: 100%; overflow-x: auto; }
+  svg text { font-family: 'Segoe UI', Arial, sans-serif; }
+
+  /* Platform cards */
+  .plat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .plat-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 13px;
+    background: #FAFCFF;
+  }
+  .plat-box h3 { margin: 0 0 6px; font-size: 13.5px; color: var(--navy); display: flex; justify-content: space-between; }
+  .plat-metric { font-size: 12px; color: #334155; margin: 2px 0; display: flex; justify-content: space-between; }
+
+  /* Insights */
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .insight-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--red);
+    border-radius: 8px;
+    padding: 13px 15px;
+  }
+  .insight-item h3 { margin: 0 0 5px; font-size: 13.5px; color: var(--navy); }
+  .insight-item p { margin: 0; font-size: 12.4px; color: #334155; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.2px; }
+  th {
+    position: sticky; top: 0; background: var(--navy); color: #FFF;
+    text-align: left; padding: 9px 10px; font-weight: 600; white-space: nowrap;
+  }
+  td { padding: 8px 10px; border-bottom: 1px solid #EEF2F7; white-space: nowrap; }
+  tr:nth-child(even) td { background: #F8FAFC; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  }
+  .pill-high { background: #DCFCE7; color: #166534; }
+  .pill-mid { background: #FEF3C7; color: #92400E; }
+  .pill-low { background: #FEE2E2; color: #991B1B; }
+
+  footer {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <span class="badge">Portafolio Analítica Comercial &amp; BI • Estadio Akron</span>
+      <h1>Analítica Comercial, Audiencias y Patrocinadores — Caso Chivas</h1>
+      <p>Integración multifuente (Estadio + Plataformas Digitales), KPIs ejecutivos y modelo predictivo de ocupación (Apertura 2024 – Clausura 2026)</p>
+    </div>
+    <div class="author-box">
+      <strong>Dr. Miguel Ángel García Martínez</strong>
+      <span>Python (VS Code) • R • SQL • Excel/Access • BI</span><br>
+      <span>Guadalajara / Zapopan, Jalisco • mtz.migl@gmail.com</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="notice">
+    <strong>Nota de transparencia metodológica:</strong> Este tablero corresponde a un <strong>caso de estudio técnico de portafolio</strong> desarrollado sobre el aforo público de referencia del Estadio Akron (46,355 espectadores) y un escenario comercial/digital modelado con fines demostrativos de ETL, estadística, SQL, Python/R y Business Intelligence. No utiliza datos internos confidenciales del Club.
+  </div>
+
+  <!-- FILTERS -->
+  <section class="filters">
+    <div class="filter-group">
+      <label for="fTorneo">Torneo</label>
+      <select id="fTorneo">
+        <option value="ALL">Todos los torneos (4)</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="fJornada">Tipo de Jornada</label>
+      <select id="fJornada">
+        <option value="ALL">Todas las jornadas</option>
+        <option value="Fin de semana">Fin de semana (Sáb/Dom)</option>
+        <option value="Entre semana">Entre semana (Mar/Mié)</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="fCat">Categoría de Rival</label>
+      <select id="fCat">
+        <option value="ALL">Todas las categorías</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <button class="btn-reset" id="btnReset">Restablecer filtros</button>
+    </div>
+  </section>
+
+  <!-- KPI CARDS -->
+  <section class="kpi-grid">
+    <div class="kpi-card accent">
+      <div class="kpi-label">Ocupación Promedio Estadio</div>
+      <div class="kpi-value" id="kOcc">—</div>
+      <div class="kpi-sub" id="kOccSub">Base aforo: 46,355</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Asistencia Acumulada</div>
+      <div class="kpi-value" id="kAsist">—</div>
+      <div class="kpi-sub" id="kPartidos">— partidos analizados</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Ingreso Comercial Estadio</div>
+      <div class="kpi-value" id="kIng">—</div>
+      <div class="kpi-sub" id="kIngCap">Taquilla + alimentos/merch</div>
+    </div>
+    <div class="kpi-card accent">
+      <div class="kpi-label">Valor Patrocinadores (EMV)</div>
+      <div class="kpi-value" id="kEmv">—</div>
+      <div class="kpi-sub" id="kEmvAct">Promedio por activación</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Engagement Rate Digital</div>
+      <div class="kpi-value" id="kEng">—</div>
+      <div class="kpi-sub" id="kImp">Impresiones acumuladas</div>
+    </div>
+  </section>
+
+  <!-- CHARTS ROW 1 -->
+  <section class="grid-2">
+    <div class="card">
+      <h2>Ocupación e Ingreso Promedio por Categoría de Rival</h2>
+      <p class="subtitle">Segmentación de demanda para estrategia de precios dinámicos y paquetes de patrocinio</p>
+      <div id="catBars"></div>
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);" id="jornadaGap"></div>
+    </div>
+
+    <div class="card">
+      <h2>Desempeño de Audiencias y Conversión por Plataforma Digital</h2>
+      <p class="subtitle">Integración mensual de impresiones, engagement, clics a boletos/tienda y valor de medios</p>
+      <div class="plat-grid" id="platGrid"></div>
+    </div>
+  </section>
+
+  <!-- TIMELINE CHART -->
+  <section class="card" style="margin-bottom:18px;">
+    <h2>Tendencia de Ocupación por Partido en el Estadio Akron</h2>
+    <p class="subtitle">Barras en azul: Fin de semana &nbsp;|&nbsp; Barras en rojo: Entre semana (oportunidad prioritaria de activación comercial) &nbsp;|&nbsp; Línea punteada: Meta 85%</p>
+    <div class="svg-wrap" id="timelineChart"></div>
+  </section>
+
+  <!-- PREDICTIVE SIMULATOR -->
+  <section class="card" style="margin-bottom:18px;">
+    <h2>Modelo Predictivo y Simulador de Escenarios Comerciales (Regresión Lineal)</h2>
+    <p class="subtitle" id="modelMeta">Calculado dinámicamente sobre el histórico de 34 partidos (Ocupación % en función de categoría de rival, día de jornada y posición previa en tabla)</p>
+    <div class="sim-grid">
+      <div class="sim-controls">
+        <div class="filter-group">
+          <label for="sCat">Categoría de Rival</label>
+          <select id="sCat">
+            <option value="1">Regular (Mazatlán, Puebla, Juárez, Necaxa, Querétaro, Tijuana)</option>
+            <option value="2">Media Demanda (León, Pachuca, Santos, San Luis)</option>
+            <option value="3" selected>Alta Demanda (Tigres, Monterrey, Cruz Azul, Pumas, Toluca)</option>
+            <option value="4">Clásico Tapatío (Atlas)</option>
+            <option value="5">Clásico Nacional (América)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="sDia">Tipo de Jornada</label>
+          <select id="sDia">
+            <option value="1" selected>Fin de semana (Sábado / Domingo)</option>
+            <option value="0">Entre semana (Martes / Miércoles)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="sPos">Posición de Chivas en Tabla Previa: <strong id="sPosVal">4° lugar</strong></label>
+          <input type="range" id="sPos" min="1" max="12" value="4">
+        </div>
+        <div class="filter-group">
+          <label for="sPrecio">Precio Promedio Boleto (MXN): <strong id="sPrecioVal">$800 MXN</strong></label>
+          <input type="range" id="sPrecio" min="450" max="1500" step="25" value="800">
+        </div>
+      </div>
+
+      <div class="sim-result">
+        <div style="font-size:12px; text-transform:uppercase; letter-spacing:0.6px; color:#93C5FD; font-weight:700;">Proyección del Partido Simulado</div>
+        <div class="sim-kpi-row">
+          <div class="sim-mini">
+            <span>Ocupación Estimada</span>
+            <strong id="outOcc">—</strong>
+          </div>
+          <div class="sim-mini">
+            <span>Asistencia Esperada</span>
+            <strong id="outAsist">—</strong>
+          </div>
+          <div class="sim-mini">
+            <span>Taquilla Estimada</span>
+            <strong id="outTaq">—</strong>
+          </div>
+          <div class="sim-mini">
+            <span>Ingreso Total (+Consumo)</span>
+            <strong id="outTot">—</strong>
+          </div>
+        </div>
+        <div class="sim-rec" id="outRec">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTIONABLE INSIGHTS -->
+  <section class="insights-grid">
+    <div class="insight-item">
+      <h3>1. Brecha Entre Semana (-17.7 pts %)</h3>
+      <p>Los partidos en martes/miércoles promedian ~67.8% de ocupación frente a ~85.5% en fin de semana. Activar combos familiares/universitarios y precios dinámicos podría sumar +4,000 a +6,000 asistentes por partido.</p>
+    </div>
+    <div class="insight-item">
+      <h3>2. Inventario Premium de Patrocinio</h3>
+      <p>Los Clásicos y partidos de Alta Demanda concentran el mayor retorno por activación y duplican las impresiones digitales. Empaquetar activos digitales + estadio por "tier" maximiza ingresos de patrocinadores.</p>
+    </div>
+    <div class="insight-item">
+      <h3>3. Embudo Digital por Plataforma</h3>
+      <p>TikTok lidera en tasa de engagement (alcance de nuevas audiencias), mientras Instagram y X/App concentran mayor volumen de clics directos hacia taquilla y tienda oficial.</p>
+    </div>
+    <div class="insight-item">
+      <h3>4. Efecto Momentum Deportivo</h3>
+      <p>Cada mejora en posición de tabla impulsa la ocupación base y el consumo per cápita en estadio, permitiendo ajustar tarifas y campañas de retención con 10–14 días de anticipación.</p>
+    </div>
+  </section>
+
+  <!-- DETAIL TABLE -->
+  <section class="card">
+    <h2>Detalle Integrado por Partido (Dataset BI)</h2>
+    <p class="subtitle">Vista filtrada en tiempo real • Mismo archivo exportado por el pipeline Python (<code>data/dataset_integrado_bi.csv</code>)</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Torneo</th>
+            <th>Rival</th>
+            <th>Categoría</th>
+            <th>Día / Hora</th>
+            <th>Asistencia</th>
+            <th>Ocupación</th>
+            <th>Ingreso Estadio</th>
+            <th>Engagement</th>
+            <th>EMV Patrocinios</th>
+          </tr>
+        </thead>
+        <tbody id="matchTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Desarrollado por <strong>Dr. Miguel Ángel García Martínez</strong> • Repositorio técnico con Python (VS Code), R, SQL y Dataset listo para Power BI / Looker Studio • Zapopan, Jalisco (2026)
+  </footer>
+</main>
+
+<script>
+const RAW_DATA = {"matches":[{"partido_id":"M01","fecha":"2024-07-06","mes_anio":"2024-07","torneo":"Apertura 2024","rival":"Toluca","categoria_rival":"Alta Demanda","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"19:00","posicion_tabla_previa":6,"asistencia":38904,"ocupacion_pct":83.93,"precio_promedio_boleto_mxn":680,"ingreso_taquilla_mxn":26454720,"consumo_alimentos_merch_mxn":9220248,"ingreso_comercial_estadio_mxn":35674968,"ingreso_por_asistente_mxn":917,"impresiones_digitales":4318678,"interacciones_digitales":203842,"engagement_rate_pct":4.72,"activaciones_patrocinador":9,"valor_exposicion_patrocinadores_mxn":963297,"valor_promedio_por_activacion_mxn":107033,"clics_comerciales_mes":72975},{"partido_id":"M02","fecha":"2024-07-20","mes_anio":"2024-07","torneo":"Apertura 2024","rival":"Mazatlán","categoria_rival":"Regular","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"17:05","posicion_tabla_previa":5,"asistencia":33640,"ocupacion_pct":72.57,"precio_promedio_boleto_mxn":540,"ingreso_taquilla_mxn":18165600,"consumo_alimentos_merch_mxn":7804480,"ingreso_comercial_estadio_mxn":25970080,"ingreso_por_asistente_mxn":772,"impresiones_digitales":3451568,"interacciones_digitales":154285,"engagement_rate_pct":4.47,"activaciones_patrocinador":5,"valor_exposicion_patrocinadores_mxn":794918,"valor_promedio_por_activacion_mxn":158983.6,"clics_comerciales_mes":72975},{"partido_id":"M03","fecha":"2024-08-31","mes_anio":"2024-08","torneo":"Apertura 2024","rival":"FC Juárez","categoria_rival":"Regular","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"17:05","posicion_tabla_previa":7,"asistencia":32762,"ocupacion_pct":70.68,"precio_promedio_boleto_mxn":520,"ingreso_taquilla_mxn":17036240,"consumo_alimentos_merch_mxn":7502498,"ingreso_comercial_estadio_mxn":24538738,"ingreso_por_asistente_mxn":749,"impresiones_digitales":3230076,"interacciones_digitales":141477,"engagement_rate_pct":4.38,"activaciones_patrocinador":5,"valor_exposicion_patrocinadores_mxn":767601,"valor_promedio_por_activacion_mxn":153520.2,"clics_comerciales_mes":30604},{"partido_id":"M04","fecha":"2024-09-18","mes_anio":"2024-09","torneo":"Apertura 2024","rival":"León","categoria_rival":"Media Demanda","dia_semana":"Miércoles","tipo_jornada":"Entre semana","horario":"19:05","posicion_tabla_previa":6,"asistencia":31519,"ocupacion_pct":67.99,"precio_promedio_boleto_mxn":560,"ingreso_taquilla_mxn":17650640,"consumo_alimentos_merch_mxn":7123294,"ingreso_comercial_estadio_mxn":24773934,"ingreso_por_asistente_mxn":786,"impresiones_digitales":3392107,"interacciones_digitales":149592,"engagement_rate_pct":4.41,"activaciones_patrocinador":7,"valor_exposicion_patrocinadores_mxn":763562,"valor_promedio_por_activacion_mxn":109080.29,"clics_comerciales_mes":75228},{"partido_id":"M05","fecha":"2024-09-28","mes_anio":"2024-09","torneo":"Apertura 2024","rival":"Monterrey","categoria_rival":"Alta Demanda","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"21:05","posicion_tabla_previa":5,"asistencia":40774,"ocupacion_pct":87.96,"precio_promedio_boleto_mxn":760,"ingreso_taquilla_mxn":30988240,"consumo_alimentos_merch_mxn":10519692,"ingreso_comercial_estadio_mxn":41507932,"ingreso_por_asistente_mxn":1018,"impresiones_digitales":4775801,"interacciones_digitales":229716,"engagement_rate_pct":4.81,"activaciones_patrocinador":9,"valor_exposicion_patrocinadores_mxn":1023674,"valor_promedio_por_activacion_mxn":113741.56,"clics_comerciales_mes":75228},{"partido_id":"M06","fecha":"2024-10-05","mes_anio":"2024-10","torneo":"Apertura 2024","rival":"Atlas","categoria_rival":"Clásico Tapatío","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"19:05","posicion_tabla_previa":6,"asistencia":44484,"ocupacion_pct":95.96,"precio_promedio_boleto_mxn":1080,"ingreso_taquilla_mxn":48042720,"consumo_alimentos_merch_mxn":11432388,"ingreso_comercial_estadio_mxn":59475108,"ingreso_por_asistente_mxn":1337,"impresiones_digitales":6445420,"interacciones_digitales":357721,"engagement_rate_pct":5.55,"activaciones_patrocinador":12,"valor_exposicion_patrocinadores_mxn":1217414,"valor_promedio_por_activacion_mxn":101451.17,"clics_comerciales_mes":85170},{"partido_id":"M07","fecha":"2024-10-22","mes_anio":"2024-10","torneo":"Apertura 2024","rival":"Necaxa","categoria_rival":"Regular","dia_semana":"Martes","tipo_jornada":"Entre semana","horario":"19:05","posicion_tabla_previa":7,"asistencia":28275,"ocupacion_pct":61,"precio_promedio_boleto_mxn":490,"ingreso_taquilla_mxn":13854750,"consumo_alimentos_merch_mxn":6503250,"ingreso_comercial_estadio_mxn":20358000,"ingreso_por_asistente_mxn":720,"impresiones_digitales":3075517,"interacciones_digitales":134708,"engagement_rate_pct":4.38,"activaciones_patrocinador":5,"valor_exposicion_patrocinadores_mxn":676863,"valor_promedio_por_activacion_mxn":135372.6,"clics_comerciales_mes":85170},{"partido_id":"M08","fecha":"2024-11-02","mes_anio":"2024-11","torneo":"Apertura 2024","rival":"Pumas UNAM","categoria_rival":"Alta Demanda","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"19:05","posicion_tabla_previa":6,"asistencia":42100,"ocupacion_pct":90.82,"precio_promedio_boleto_mxn":860,"ingreso_taquilla_mxn":36206000,"consumo_alimentos_merch_mxn":10230300,"ingreso_comercial_estadio_mxn":46436300,"ingreso_por_asistente_mxn":1103,"impresiones_digitales":5542728,"interacciones_digitales":279353,"engagement_rate_pct":5.04,"activaciones_patrocinador":9,"valor_exposicion_patrocinadores_mxn":1091460,"valor_promedio_por_activacion_mxn":121273.33,"clics_comerciales_mes":79907},{"partido_id":"M09","fecha":"2024-11-09","mes_anio":"2024-11","torneo":"Apertura 2024","rival":"Atlético San Luis","categoria_rival":"Media Demanda","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"17:05","posicion_tabla_previa":8,"asistencia":36430,"ocupacion_pct":78.59,"precio_promedio_boleto_mxn":590,"ingreso_taquilla_mxn":21493700,"consumo_alimentos_merch_mxn":9180360,"ingreso_comercial_estadio_mxn":30674060,"ingreso_por_asistente_mxn":842,"impresiones_digitales":3553781,"interacciones_digitales":158499,"engagement_rate_pct":4.46,"activaciones_patrocinador":7,"valor_exposicion_patrocinadores_mxn":863016,"valor_promedio_por_activacion_mxn":123288,"clics_comerciales_mes":79907},{"partido_id":"M10","fecha":"2025-01-11","mes_anio":"2025-01","torneo":"Clausura 2025","rival":"Santos Laguna","categoria_rival":"Media Demanda","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"19:05","posicion_tabla_previa":5,"asistencia":37953,"ocupacion_pct":81.87,"precio_promedio_boleto_mxn":620,"ingreso_taquilla_mxn":23530860,"consumo_alimentos_merch_mxn":9184626,"ingreso_comercial_estadio_mxn":32715486,"ingreso_por_asistente_mxn":862,"impresiones_digitales":4069570,"interacciones_digitales":183131,"engagement_rate_pct":4.5,"activaciones_patrocinador":7,"valor_exposicion_patrocinadores_mxn":918632,"valor_promedio_por_activacion_mxn":131233.14,"clics_comerciales_mes":80814},{"partido_id":"M11","fecha":"2025-01-25","mes_anio":"2025-01","torneo":"Clausura 2025","rival":"Tigres UANL","categoria_rival":"Alta Demanda","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"19:05","posicion_tabla_previa":4,"asistencia":42443,"ocupacion_pct":91.56,"precio_promedio_boleto_mxn":810,"ingreso_taquilla_mxn":34378830,"consumo_alimentos_merch_mxn":10525864,"ingreso_comercial_estadio_mxn":44904694,"ingreso_por_asistente_mxn":1058,"impresiones_digitales":5145187,"interacciones_digitales":262405,"engagement_rate_pct":5.1,"activaciones_patrocinador":9,"valor_exposicion_patrocinadores_mxn":1075384,"valor_promedio_por_activacion_mxn":119487.11,"clics_comerciales_mes":80814},{"partido_id":"M12","fecha":"2025-02-01","mes_anio":"2025-02","torneo":"Clausura 2025","rival":"Querétaro","categoria_rival":"Regular","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"17:05","posicion_tabla_previa":6,"asistencia":34194,"ocupacion_pct":73.77,"precio_promedio_boleto_mxn":530,"ingreso_taquilla_mxn":18122820,"consumo_alimentos_merch_mxn":8035590,"ingreso_comercial_estadio_mxn":26158410,"ingreso_por_asistente_mxn":765,"impresiones_digitales":3346177,"interacciones_digitales":144555,"engagement_rate_pct":4.32,"activaciones_patrocinador":5,"valor_exposicion_patrocinadores_mxn":799898,"valor_promedio_por_activacion_mxn":159979.6,"clics_comerciales_mes":99435},{"partido_id":"M13","fecha":"2025-02-09","mes_anio":"2025-02","torneo":"Clausura 2025","rival":"Tijuana","categoria_rival":"Regular","dia_semana":"Domingo","tipo_jornada":"Fin de semana","horario":"21:05","posicion_tabla_previa":7,"asistencia":29965,"ocupacion_pct":64.64,"precio_promedio_boleto_mxn":510,"ingreso_taquilla_mxn":15282150,"consumo_alimentos_merch_mxn":6712160,"ingreso_comercial_estadio_mxn":21994310,"ingreso_por_asistente_mxn":734,"impresiones_digitales":3280852,"interacciones_digitales":145998,"engagement_rate_pct":4.45,"activaciones_patrocinador":5,"valor_exposicion_patrocinadores_mxn":718395,"valor_promedio_por_activacion_mxn":143679,"clics_comerciales_mes":99435},{"partido_id":"M14","fecha":"2025-02-22","mes_anio":"2025-02","torneo":"Clausura 2025","rival":"Pachuca","categoria_rival":"Media Demanda","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"19:05","posicion_tabla_previa":6,"asistencia":38367,"ocupacion_pct":82.77,"precio_promedio_boleto_mxn":640,"ingreso_taquilla_mxn":24554880,"consumo_alimentos_merch_mxn":9821952,"ingreso_comercial_estadio_mxn":34376832,"ingreso_por_asistente_mxn":896,"impresiones_digitales":4213216,"interacciones_digitales":188331,"engagement_rate_pct":4.47,"activaciones_patrocinador":7,"valor_exposicion_patrocinadores_mxn":933933,"valor_promedio_por_activacion_mxn":133419,"clics_comerciales_mes":99435},{"partido_id":"M15","fecha":"2025-03-08","mes_anio":"2025-03","torneo":"Clausura 2025","rival":"América","categoria_rival":"Clásico Nacional","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"21:05","posicion_tabla_previa":5,"asistencia":46262,"ocupacion_pct":99.8,"precio_promedio_boleto_mxn":1320,"ingreso_taquilla_mxn":61065840,"consumo_alimentos_merch_mxn":11658024,"ingreso_comercial_estadio_mxn":72723864,"ingreso_por_asistente_mxn":1572,"impresiones_digitales":8419384,"interacciones_digitales":488324,"engagement_rate_pct":5.8,"activaciones_patrocinador":14,"valor_exposicion_patrocinadores_mxn":1398055,"valor_promedio_por_activacion_mxn":99861.07,"clics_comerciales_mes":126370},{"partido_id":"M16","fecha":"2025-03-29","mes_anio":"2025-03","torneo":"Clausura 2025","rival":"Cruz Azul","categoria_rival":"Alta Demanda","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"21:05","posicion_tabla_previa":4,"asistencia":43643,"ocupacion_pct":94.15,"precio_promedio_boleto_mxn":910,"ingreso_taquilla_mxn":39715130,"consumo_alimentos_merch_mxn":10910750,"ingreso_comercial_estadio_mxn":50625880,"ingreso_por_asistente_mxn":1160,"impresiones_digitales":5765602,"interacciones_digitales":299235,"engagement_rate_pct":5.19,"activaciones_patrocinador":9,"valor_exposicion_patrocinadores_mxn":1132575,"valor_promedio_por_activacion_mxn":125841.67,"clics_comerciales_mes":126370},{"partido_id":"M17","fecha":"2025-04-15","mes_anio":"2025-04","torneo":"Clausura 2025","rival":"Puebla","categoria_rival":"Regular","dia_semana":"Martes","tipo_jornada":"Entre semana","horario":"19:05","posicion_tabla_previa":6,"asistencia":28952,"ocupacion_pct":62.46,"precio_promedio_boleto_mxn":500,"ingreso_taquilla_mxn":14476000,"consumo_alimentos_merch_mxn":7122192,"ingreso_comercial_estadio_mxn":21598192,"ingreso_por_asistente_mxn":746,"impresiones_digitales":3181709,"interacciones_digitales":134268,"engagement_rate_pct":4.22,"activaciones_patrocinador":5,"valor_exposicion_patrocinadores_mxn":694697,"valor_promedio_por_activacion_mxn":138939.4,"clics_comerciales_mes":28006},{"partido_id":"M18","fecha":"2025-07-19","mes_anio":"2025-07","torneo":"Apertura 2025","rival":"Atlético San Luis","categoria_rival":"Media Demanda","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"19:05","posicion_tabla_previa":4,"asistencia":38918,"ocupacion_pct":83.96,"precio_promedio_boleto_mxn":630,"ingreso_taquilla_mxn":24518340,"consumo_alimentos_merch_mxn":9963008,"ingreso_comercial_estadio_mxn":34481348,"ingreso_por_asistente_mxn":886,"impresiones_digitales":3952956,"interacciones_digitales":184998,"engagement_rate_pct":4.68,"activaciones_patrocinador":7,"valor_exposicion_patrocinadores_mxn":930280,"valor_promedio_por_activacion_mxn":132897.14,"clics_comerciales_mes":35117},{"partido_id":"M19","fecha":"2025-08-09","mes_anio":"2025-08","torneo":"Apertura 2025","rival":"FC Juárez","categoria_rival":"Regular","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"17:05","posicion_tabla_previa":5,"asistencia":35283,"ocupacion_pct":76.11,"precio_promedio_boleto_mxn":545,"ingreso_taquilla_mxn":19229235,"consumo_alimentos_merch_mxn":8185656,"ingreso_comercial_estadio_mxn":27414891,"ingreso_por_asistente_mxn":777,"impresiones_digitales":3445581,"interacciones_digitales":156774,"engagement_rate_pct":4.55,"activaciones_patrocinador":5,"valor_exposicion_patrocinadores_mxn":825015,"valor_promedio_por_activacion_mxn":165003,"clics_comerciales_mes":80015},{"partido_id":"M20","fecha":"2025-08-30","mes_anio":"2025-08","torneo":"Apertura 2025","rival":"Cruz Azul","categoria_rival":"Alta Demanda","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"19:05","posicion_tabla_previa":3,"asistencia":44404,"ocupacion_pct":95.79,"precio_promedio_boleto_mxn":940,"ingreso_taquilla_mxn":41739760,"consumo_alimentos_merch_mxn":11056596,"ingreso_comercial_estadio_mxn":52796356,"ingreso_por_asistente_mxn":1189,"impresiones_digitales":5685970,"interacciones_digitales":288847,"engagement_rate_pct":5.08,"activaciones_patrocinador":9,"valor_exposicion_patrocinadores_mxn":1142163,"valor_promedio_por_activacion_mxn":126907,"clics_comerciales_mes":80015},{"partido_id":"M21","fecha":"2025-09-17","mes_anio":"2025-09","torneo":"Apertura 2025","rival":"Tigres UANL","categoria_rival":"Alta Demanda","dia_semana":"Miércoles","tipo_jornada":"Entre semana","horario":"19:05","posicion_tabla_previa":4,"asistencia":38160,"ocupacion_pct":82.32,"precio_promedio_boleto_mxn":770,"ingreso_taquilla_mxn":29383200,"consumo_alimentos_merch_mxn":9272880,"ingreso_comercial_estadio_mxn":38656080,"ingreso_por_asistente_mxn":1013,"impresiones_digitales":4864658,"interacciones_digitales":244692,"engagement_rate_pct":5.03,"activaciones_patrocinador":9,"valor_exposicion_patrocinadores_mxn":980327,"valor_promedio_por_activacion_mxn":108925.22,"clics_comerciales_mes":113507},{"partido_id":"M22","fecha":"2025-09-20","mes_anio":"2025-09","torneo":"Apertura 2025","rival":"Toluca","categoria_rival":"Alta Demanda","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"19:05","posicion_tabla_previa":4,"asistencia":40513,"ocupacion_pct":87.4,"precio_promedio_boleto_mxn":720,"ingreso_taquilla_mxn":29169360,"consumo_alimentos_merch_mxn":9763633,"ingreso_comercial_estadio_mxn":38932993,"ingreso_por_asistente_mxn":961,"impresiones_digitales":4782510,"interacciones_digitales":238169,"engagement_rate_pct":4.98,"activaciones_patrocinador":9,"valor_exposicion_patrocinadores_mxn":1019224,"valor_promedio_por_activacion_mxn":113247.11,"clics_comerciales_mes":113507},{"partido_id":"M23","fecha":"2025-09-24","mes_anio":"2025-09","torneo":"Apertura 2025","rival":"Necaxa","categoria_rival":"Regular","dia_semana":"Miércoles","tipo_jornada":"Entre semana","horario":"19:05","posicion_tabla_previa":5,"asistencia":30157,"ocupacion_pct":65.06,"precio_promedio_boleto_mxn":510,"ingreso_taquilla_mxn":15380070,"consumo_alimentos_merch_mxn":6815482,"ingreso_comercial_estadio_mxn":22195552,"ingreso_por_asistente_mxn":736,"impresiones_digitales":3130651,"interacciones_digitales":138688,"engagement_rate_pct":4.43,"activaciones_patrocinador":5,"valor_exposicion_patrocinadores_mxn":714437,"valor_promedio_por_activacion_mxn":142887.4,"clics_comerciales_mes":113507},{"partido_id":"M24","fecha":"2025-10-18","mes_anio":"2025-10","torneo":"Apertura 2025","rival":"Mazatlán","categoria_rival":"Regular","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"19:05","posicion_tabla_previa":4,"asistencia":36549,"ocupacion_pct":78.85,"precio_promedio_boleto_mxn":560,"ingreso_taquilla_mxn":20467440,"consumo_alimentos_merch_mxn":8917956,"ingreso_comercial_estadio_mxn":29385396,"ingreso_por_asistente_mxn":804,"impresiones_digitales":3608594,"interacciones_digitales":161665,"engagement_rate_pct":4.48,"activaciones_patrocinador":5,"valor_exposicion_patrocinadores_mxn":856586,"valor_promedio_por_activacion_mxn":171317.2,"clics_comerciales_mes":93864},{"partido_id":"M25","fecha":"2025-10-25","mes_anio":"2025-10","torneo":"Apertura 2025","rival":"Atlas","categoria_rival":"Clásico Tapatío","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"19:05","posicion_tabla_previa":3,"asistencia":45544,"ocupacion_pct":98.25,"precio_promedio_boleto_mxn":1140,"ingreso_taquilla_mxn":51920160,"consumo_alimentos_merch_mxn":12387968,"ingreso_comercial_estadio_mxn":64308128,"ingreso_por_asistente_mxn":1412,"impresiones_digitales":7098637,"interacciones_digitales":399653,"engagement_rate_pct":5.63,"activaciones_patrocinador":12,"valor_exposicion_patrocinadores_mxn":1277001,"valor_promedio_por_activacion_mxn":106416.75,"clics_comerciales_mes":93864},{"partido_id":"M26","fecha":"2025-11-08","mes_anio":"2025-11","torneo":"Apertura 2025","rival":"Monterrey","categoria_rival":"Alta Demanda","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"17:05","posicion_tabla_previa":3,"asistencia":43145,"ocupacion_pct":93.08,"precio_promedio_boleto_mxn":840,"ingreso_taquilla_mxn":36241800,"consumo_alimentos_merch_mxn":11217700,"ingreso_comercial_estadio_mxn":47459500,"ingreso_por_asistente_mxn":1100,"impresiones_digitales":5284889,"interacciones_digitales":266358,"engagement_rate_pct":5.04,"activaciones_patrocinador":9,"valor_exposicion_patrocinadores_mxn":1096250,"valor_promedio_por_activacion_mxn":121805.56,"clics_comerciales_mes":44702},{"partido_id":"M27","fecha":"2026-01-10","mes_anio":"2026-01","torneo":"Clausura 2026","rival":"Pachuca","categoria_rival":"Media Demanda","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"17:05","posicion_tabla_previa":3,"asistencia":39550,"ocupacion_pct":85.32,"precio_promedio_boleto_mxn":660,"ingreso_taquilla_mxn":26103000,"consumo_alimentos_merch_mxn":9452450,"ingreso_comercial_estadio_mxn":35555450,"ingreso_por_asistente_mxn":899,"impresiones_digitales":4354402,"interacciones_digitales":207705,"engagement_rate_pct":4.77,"activaciones_patrocinador":7,"valor_exposicion_patrocinadores_mxn":963329,"valor_promedio_por_activacion_mxn":137618.43,"clics_comerciales_mes":71491},{"partido_id":"M28","fecha":"2026-01-17","mes_anio":"2026-01","torneo":"Clausura 2026","rival":"Querétaro","categoria_rival":"Regular","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"17:05","posicion_tabla_previa":2,"asistencia":36748,"ocupacion_pct":79.28,"precio_promedio_boleto_mxn":560,"ingreso_taquilla_mxn":20578880,"consumo_alimentos_merch_mxn":8525536,"ingreso_comercial_estadio_mxn":29104416,"ingreso_por_asistente_mxn":792,"impresiones_digitales":3517544,"interacciones_digitales":161807,"engagement_rate_pct":4.6,"activaciones_patrocinador":5,"valor_exposicion_patrocinadores_mxn":855715,"valor_promedio_por_activacion_mxn":171143,"clics_comerciales_mes":71491},{"partido_id":"M29","fecha":"2026-02-14","mes_anio":"2026-02","torneo":"Clausura 2026","rival":"América","categoria_rival":"Clásico Nacional","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"21:05","posicion_tabla_previa":2,"asistencia":45663,"ocupacion_pct":98.51,"precio_promedio_boleto_mxn":1390,"ingreso_taquilla_mxn":63471570,"consumo_alimentos_merch_mxn":12100695,"ingreso_comercial_estadio_mxn":75572265,"ingreso_por_asistente_mxn":1655,"impresiones_digitales":8782297,"interacciones_digitales":520790,"engagement_rate_pct":5.93,"activaciones_patrocinador":14,"valor_exposicion_patrocinadores_mxn":1410345,"valor_promedio_por_activacion_mxn":100738.93,"clics_comerciales_mes":123269},{"partido_id":"M30","fecha":"2026-02-28","mes_anio":"2026-02","torneo":"Clausura 2026","rival":"León","categoria_rival":"Media Demanda","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"19:05","posicion_tabla_previa":3,"asistencia":40346,"ocupacion_pct":87.04,"precio_promedio_boleto_mxn":670,"ingreso_taquilla_mxn":27031820,"consumo_alimentos_merch_mxn":10409268,"ingreso_comercial_estadio_mxn":37441088,"ingreso_por_asistente_mxn":928,"impresiones_digitales":4347817,"interacciones_digitales":200434,"engagement_rate_pct":4.61,"activaciones_patrocinador":7,"valor_exposicion_patrocinadores_mxn":977705,"valor_promedio_por_activacion_mxn":139672.14,"clics_comerciales_mes":123269},{"partido_id":"M31","fecha":"2026-03-14","mes_anio":"2026-03","torneo":"Clausura 2026","rival":"Santos Laguna","categoria_rival":"Media Demanda","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"17:05","posicion_tabla_previa":3,"asistencia":38723,"ocupacion_pct":83.54,"precio_promedio_boleto_mxn":650,"ingreso_taquilla_mxn":25169950,"consumo_alimentos_merch_mxn":9951811,"ingreso_comercial_estadio_mxn":35121761,"ingreso_por_asistente_mxn":907,"impresiones_digitales":4079922,"interacciones_digitales":193796,"engagement_rate_pct":4.75,"activaciones_patrocinador":7,"valor_exposicion_patrocinadores_mxn":933427,"valor_promedio_por_activacion_mxn":133346.71,"clics_comerciales_mes":88192},{"partido_id":"M32","fecha":"2026-03-21","mes_anio":"2026-03","torneo":"Clausura 2026","rival":"Pumas UNAM","categoria_rival":"Alta Demanda","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"19:05","posicion_tabla_previa":2,"asistencia":43877,"ocupacion_pct":94.65,"precio_promedio_boleto_mxn":920,"ingreso_taquilla_mxn":40366840,"consumo_alimentos_merch_mxn":11627405,"ingreso_comercial_estadio_mxn":51994245,"ingreso_por_asistente_mxn":1185,"impresiones_digitales":5689503,"interacciones_digitales":293578,"engagement_rate_pct":5.16,"activaciones_patrocinador":9,"valor_exposicion_patrocinadores_mxn":1132612,"valor_promedio_por_activacion_mxn":125845.78,"clics_comerciales_mes":88192},{"partido_id":"M33","fecha":"2026-04-08","mes_anio":"2026-04","torneo":"Clausura 2026","rival":"Puebla","categoria_rival":"Regular","dia_semana":"Miércoles","tipo_jornada":"Entre semana","horario":"19:05","posicion_tabla_previa":3,"asistencia":31472,"ocupacion_pct":67.89,"precio_promedio_boleto_mxn":525,"ingreso_taquilla_mxn":16522800,"consumo_alimentos_merch_mxn":7112672,"ingreso_comercial_estadio_mxn":23635472,"ingreso_por_asistente_mxn":751,"impresiones_digitales":3305054,"interacciones_digitales":150710,"engagement_rate_pct":4.56,"activaciones_patrocinador":5,"valor_exposicion_patrocinadores_mxn":747485,"valor_promedio_por_activacion_mxn":149497,"clics_comerciales_mes":63724},{"partido_id":"M34","fecha":"2026-04-18","mes_anio":"2026-04","torneo":"Clausura 2026","rival":"Tijuana","categoria_rival":"Regular","dia_semana":"Sábado","tipo_jornada":"Fin de semana","horario":"19:05","posicion_tabla_previa":2,"asistencia":37967,"ocupacion_pct":81.9,"precio_promedio_boleto_mxn":590,"ingreso_taquilla_mxn":22400530,"consumo_alimentos_merch_mxn":9112080,"ingreso_comercial_estadio_mxn":31512610,"ingreso_por_asistente_mxn":830,"impresiones_digitales":3775677,"interacciones_digitales":177079,"engagement_rate_pct":4.69,"activaciones_patrocinador":5,"valor_exposicion_patrocinadores_mxn":891173,"valor_promedio_por_activacion_mxn":178234.6,"clics_comerciales_mes":63724}],"digital":[{"mes_anio":"2024-07","plataforma":"Instagram","partidos_local_mes":2,"impresiones_mes":2750764,"interacciones_mes":152942,"engagement_rate_pct":5.56,"clics_boletos_tienda":28294,"valor_medios_patrocinio_mxn":159544},{"mes_anio":"2024-07","plataforma":"TikTok","partidos_local_mes":2,"impresiones_mes":2346037,"interacciones_mes":153665,"engagement_rate_pct":6.55,"clics_boletos_tienda":18440,"valor_medios_patrocinio_mxn":107918},{"mes_anio":"2024-07","plataforma":"YouTube","partidos_local_mes":2,"impresiones_mes":1446392,"interacciones_mes":63931,"engagement_rate_pct":4.42,"clics_boletos_tienda":13745,"valor_medios_patrocinio_mxn":107033},{"mes_anio":"2024-07","plataforma":"X_AppWeb","partidos_local_mes":2,"impresiones_mes":1275069,"interacciones_mes":44627,"engagement_rate_pct":3.5,"clics_boletos_tienda":12496,"valor_medios_patrocinio_mxn":66304},{"mes_anio":"2024-08","plataforma":"Instagram","partidos_local_mes":null,"impresiones_mes":1151841,"interacciones_mes":63006,"engagement_rate_pct":5.47,"clics_boletos_tienda":11656,"valor_medios_patrocinio_mxn":66807},{"mes_anio":"2024-08","plataforma":"TikTok","partidos_local_mes":null,"impresiones_mes":1013805,"interacciones_mes":70764,"engagement_rate_pct":6.98,"clics_boletos_tienda":8492,"valor_medios_patrocinio_mxn":46635},{"mes_anio":"2024-08","plataforma":"YouTube","partidos_local_mes":null,"impresiones_mes":630521,"interacciones_mes":25410,"engagement_rate_pct":4.03,"clics_boletos_tienda":5463,"valor_medios_patrocinio_mxn":46659},{"mes_anio":"2024-08","plataforma":"X_AppWeb","partidos_local_mes":null,"impresiones_mes":519890,"interacciones_mes":17832,"engagement_rate_pct":3.43,"clics_boletos_tienda":4993,"valor_medios_patrocinio_mxn":27034},{"mes_anio":"2024-09","plataforma":"Instagram","partidos_local_mes":2,"impresiones_mes":2779568,"interacciones_mes":150097,"engagement_rate_pct":5.4,"clics_boletos_tienda":27768,"valor_medios_patrocinio_mxn":161215},{"mes_anio":"2024-09","plataforma":"TikTok","partidos_local_mes":2,"impresiones_mes":2536811,"interacciones_mes":176308,"engagement_rate_pct":6.95,"clics_boletos_tienda":21157,"valor_medios_patrocinio_mxn":116693},{"mes_anio":"2024-09","plataforma":"YouTube","partidos_local_mes":2,"impresiones_mes":1545241,"interacciones_mes":65364,"engagement_rate_pct":4.23,"clics_boletos_tienda":14053,"valor_medios_patrocinio_mxn":114348},{"mes_anio":"2024-09","plataforma":"X_AppWeb","partidos_local_mes":2,"impresiones_mes":1271827,"interacciones_mes":43751,"engagement_rate_pct":3.44,"clics_boletos_tienda":12250,"valor_medios_patrocinio_mxn":66135},{"mes_anio":"2024-10","plataforma":"Instagram","partidos_local_mes":2,"impresiones_mes":3329742,"interacciones_mes":174478,"engagement_rate_pct":5.24,"clics_boletos_tienda":32278,"valor_medios_patrocinio_mxn":193125},{"mes_anio":"2024-10","plataforma":"TikTok","partidos_local_mes":2,"impresiones_mes":2886944,"interacciones_mes":188229,"engagement_rate_pct":6.52,"clics_boletos_tienda":22587,"valor_medios_patrocinio_mxn":132799},{"mes_anio":"2024-10","plataforma":"YouTube","partidos_local_mes":2,"impresiones_mes":1862723,"interacciones_mes":73764,"engagement_rate_pct":3.96,"clics_boletos_tienda":15859,"valor_medios_patrocinio_mxn":137842},{"mes_anio":"2024-10","plataforma":"X_AppWeb","partidos_local_mes":2,"impresiones_mes":1499825,"interacciones_mes":51594,"engagement_rate_pct":3.44,"clics_boletos_tienda":14446,"valor_medios_patrocinio_mxn":77991},{"mes_anio":"2024-11","plataforma":"Instagram","partidos_local_mes":2,"impresiones_mes":2939332,"interacciones_mes":162839,"engagement_rate_pct":5.54,"clics_boletos_tienda":30125,"valor_medios_patrocinio_mxn":170481},{"mes_anio":"2024-11","plataforma":"TikTok","partidos_local_mes":2,"impresiones_mes":2769243,"interacciones_mes":182770,"engagement_rate_pct":6.6,"clics_boletos_tienda":21932,"valor_medios_patrocinio_mxn":127385},{"mes_anio":"2024-11","plataforma":"YouTube","partidos_local_mes":2,"impresiones_mes":1733812,"interacciones_mes":68486,"engagement_rate_pct":3.95,"clics_boletos_tienda":14724,"valor_medios_patrocinio_mxn":128302},{"mes_anio":"2024-11","plataforma":"X_AppWeb","partidos_local_mes":2,"impresiones_mes":1512231,"interacciones_mes":46879,"engagement_rate_pct":3.1,"clics_boletos_tienda":13126,"valor_medios_patrocinio_mxn":78636},{"mes_anio":"2025-01","plataforma":"Instagram","partidos_local_mes":2,"impresiones_mes":2993154,"interacciones_mes":156841,"engagement_rate_pct":5.24,"clics_boletos_tienda":29016,"valor_medios_patrocinio_mxn":173603},{"mes_anio":"2025-01","plataforma":"TikTok","partidos_local_mes":2,"impresiones_mes":2925888,"interacciones_mes":204227,"engagement_rate_pct":6.98,"clics_boletos_tienda":24507,"valor_medios_patrocinio_mxn":134591},{"mes_anio":"2025-01","plataforma":"YouTube","partidos_local_mes":2,"impresiones_mes":1692583,"interacciones_mes":70073,"engagement_rate_pct":4.14,"clics_boletos_tienda":15066,"valor_medios_patrocinio_mxn":125251},{"mes_anio":"2025-01","plataforma":"X_AppWeb","partidos_local_mes":2,"impresiones_mes":1510689,"interacciones_mes":43659,"engagement_rate_pct":2.89,"clics_boletos_tienda":12225,"valor_medios_patrocinio_mxn":78556},{"mes_anio":"2025-02","plataforma":"Instagram","partidos_local_mes":3,"impresiones_mes":3701178,"interacciones_mes":196903,"engagement_rate_pct":5.32,"clics_boletos_tienda":36427,"valor_medios_patrocinio_mxn":214668},{"mes_anio":"2025-02","plataforma":"TikTok","partidos_local_mes":3,"impresiones_mes":3318413,"interacciones_mes":236271,"engagement_rate_pct":7.12,"clics_boletos_tienda":28353,"valor_medios_patrocinio_mxn":152647},{"mes_anio":"2025-02","plataforma":"YouTube","partidos_local_mes":3,"impresiones_mes":2105555,"interacciones_mes":93066,"engagement_rate_pct":4.42,"clics_boletos_tienda":20009,"valor_medios_patrocinio_mxn":155811},{"mes_anio":"2025-02","plataforma":"X_AppWeb","partidos_local_mes":3,"impresiones_mes":1737770,"interacciones_mes":52307,"engagement_rate_pct":3.01,"clics_boletos_tienda":14646,"valor_medios_patrocinio_mxn":90364},{"mes_anio":"2025-03","plataforma":"Instagram","partidos_local_mes":2,"impresiones_mes":4817944,"interacciones_mes":256796,"engagement_rate_pct":5.33,"clics_boletos_tienda":47507,"valor_medios_patrocinio_mxn":279441},{"mes_anio":"2025-03","plataforma":"TikTok","partidos_local_mes":2,"impresiones_mes":4337310,"interacciones_mes":280624,"engagement_rate_pct":6.47,"clics_boletos_tienda":33675,"valor_medios_patrocinio_mxn":199516},{"mes_anio":"2025-03","plataforma":"YouTube","partidos_local_mes":2,"impresiones_mes":2740770,"interacciones_mes":115386,"engagement_rate_pct":4.21,"clics_boletos_tienda":24808,"valor_medios_patrocinio_mxn":202817},{"mes_anio":"2025-03","plataforma":"X_AppWeb","partidos_local_mes":2,"impresiones_mes":2185781,"interacciones_mes":72787,"engagement_rate_pct":3.33,"clics_boletos_tienda":20380,"valor_medios_patrocinio_mxn":113661},{"mes_anio":"2025-04","plataforma":"Instagram","partidos_local_mes":null,"impresiones_mes":1055337,"interacciones_mes":59099,"engagement_rate_pct":5.6,"clics_boletos_tienda":10933,"valor_medios_patrocinio_mxn":61210},{"mes_anio":"2025-04","plataforma":"TikTok","partidos_local_mes":null,"impresiones_mes":1011505,"interacciones_mes":65849,"engagement_rate_pct":6.51,"clics_boletos_tienda":7902,"valor_medios_patrocinio_mxn":46529},{"mes_anio":"2025-04","plataforma":"YouTube","partidos_local_mes":null,"impresiones_mes":578852,"interacciones_mes":23096,"engagement_rate_pct":3.99,"clics_boletos_tienda":4966,"valor_medios_patrocinio_mxn":42835},{"mes_anio":"2025-04","plataforma":"X_AppWeb","partidos_local_mes":null,"impresiones_mes":498966,"interacciones_mes":15019,"engagement_rate_pct":3.01,"clics_boletos_tienda":4205,"valor_medios_patrocinio_mxn":25946},{"mes_anio":"2025-07","plataforma":"Instagram","partidos_local_mes":null,"impresiones_mes":1359214,"interacciones_mes":70135,"engagement_rate_pct":5.16,"clics_boletos_tienda":12975,"valor_medios_patrocinio_mxn":78834},{"mes_anio":"2025-07","plataforma":"TikTok","partidos_local_mes":null,"impresiones_mes":1245967,"interacciones_mes":81985,"engagement_rate_pct":6.58,"clics_boletos_tienda":9838,"valor_medios_patrocinio_mxn":57314},{"mes_anio":"2025-07","plataforma":"YouTube","partidos_local_mes":null,"impresiones_mes":784410,"interacciones_mes":32004,"engagement_rate_pct":4.08,"clics_boletos_tienda":6881,"valor_medios_patrocinio_mxn":58046},{"mes_anio":"2025-07","plataforma":"X_AppWeb","partidos_local_mes":null,"impresiones_mes":643449,"interacciones_mes":19368,"engagement_rate_pct":3.01,"clics_boletos_tienda":5423,"valor_medios_patrocinio_mxn":33459},{"mes_anio":"2025-08","plataforma":"Instagram","partidos_local_mes":2,"impresiones_mes":3111668,"interacciones_mes":162118,"engagement_rate_pct":5.21,"clics_boletos_tienda":29992,"valor_medios_patrocinio_mxn":180477},{"mes_anio":"2025-08","plataforma":"TikTok","partidos_local_mes":2,"impresiones_mes":2846160,"interacciones_mes":191831,"engagement_rate_pct":6.74,"clics_boletos_tienda":23020,"valor_medios_patrocinio_mxn":130923},{"mes_anio":"2025-08","plataforma":"YouTube","partidos_local_mes":2,"impresiones_mes":1808086,"interacciones_mes":72685,"engagement_rate_pct":4.02,"clics_boletos_tienda":15627,"valor_medios_patrocinio_mxn":133798},{"mes_anio":"2025-08","plataforma":"X_AppWeb","partidos_local_mes":2,"impresiones_mes":1405773,"interacciones_mes":40627,"engagement_rate_pct":2.89,"clics_boletos_tienda":11376,"valor_medios_patrocinio_mxn":73100},{"mes_anio":"2025-09","plataforma":"Instagram","partidos_local_mes":3,"impresiones_mes":4203345,"interacciones_mes":215211,"engagement_rate_pct":5.12,"clics_boletos_tienda":39814,"valor_medios_patrocinio_mxn":243794},{"mes_anio":"2025-09","plataforma":"TikTok","partidos_local_mes":3,"impresiones_mes":4048659,"interacciones_mes":264782,"engagement_rate_pct":6.54,"clics_boletos_tienda":31774,"valor_medios_patrocinio_mxn":186238},{"mes_anio":"2025-09","plataforma":"YouTube","partidos_local_mes":3,"impresiones_mes":2530595,"interacciones_mes":110081,"engagement_rate_pct":4.35,"clics_boletos_tienda":23667,"valor_medios_patrocinio_mxn":187264},{"mes_anio":"2025-09","plataforma":"X_AppWeb","partidos_local_mes":3,"impresiones_mes":2082611,"interacciones_mes":65186,"engagement_rate_pct":3.13,"clics_boletos_tienda":18252,"valor_medios_patrocinio_mxn":108296},{"mes_anio":"2025-10","plataforma":"Instagram","partidos_local_mes":2,"impresiones_mes":3510214,"interacciones_mes":178670,"engagement_rate_pct":5.09,"clics_boletos_tienda":33054,"valor_medios_patrocinio_mxn":203592},{"mes_anio":"2025-10","plataforma":"TikTok","partidos_local_mes":2,"impresiones_mes":3318965,"interacciones_mes":223034,"engagement_rate_pct":6.72,"clics_boletos_tienda":26764,"valor_medios_patrocinio_mxn":152672},{"mes_anio":"2025-10","plataforma":"YouTube","partidos_local_mes":2,"impresiones_mes":2095116,"interacciones_mes":88414,"engagement_rate_pct":4.22,"clics_boletos_tienda":19009,"valor_medios_patrocinio_mxn":155039},{"mes_anio":"2025-10","plataforma":"X_AppWeb","partidos_local_mes":2,"impresiones_mes":1796107,"interacciones_mes":53704,"engagement_rate_pct":2.99,"clics_boletos_tienda":15037,"valor_medios_patrocinio_mxn":93398},{"mes_anio":"2025-11","plataforma":"Instagram","partidos_local_mes":null,"impresiones_mes":1721578,"interacciones_mes":88833,"engagement_rate_pct":5.16,"clics_boletos_tienda":16434,"valor_medios_patrocinio_mxn":99852},{"mes_anio":"2025-11","plataforma":"TikTok","partidos_local_mes":null,"impresiones_mes":1612801,"interacciones_mes":110316,"engagement_rate_pct":6.84,"clics_boletos_tienda":13238,"valor_medios_patrocinio_mxn":74189},{"mes_anio":"2025-11","plataforma":"YouTube","partidos_local_mes":null,"impresiones_mes":982487,"interacciones_mes":39103,"engagement_rate_pct":3.98,"clics_boletos_tienda":8407,"valor_medios_patrocinio_mxn":72704},{"mes_anio":"2025-11","plataforma":"X_AppWeb","partidos_local_mes":null,"impresiones_mes":827102,"interacciones_mes":23655,"engagement_rate_pct":2.86,"clics_boletos_tienda":6623,"valor_medios_patrocinio_mxn":43009},{"mes_anio":"2026-01","plataforma":"Instagram","partidos_local_mes":2,"impresiones_mes":2736683,"interacciones_mes":140666,"engagement_rate_pct":5.14,"clics_boletos_tienda":26023,"valor_medios_patrocinio_mxn":158728},{"mes_anio":"2026-01","plataforma":"TikTok","partidos_local_mes":2,"impresiones_mes":2441765,"interacciones_mes":165063,"engagement_rate_pct":6.76,"clics_boletos_tienda":19808,"valor_medios_patrocinio_mxn":112321},{"mes_anio":"2026-01","plataforma":"YouTube","partidos_local_mes":2,"impresiones_mes":1436639,"interacciones_mes":61057,"engagement_rate_pct":4.25,"clics_boletos_tienda":13127,"valor_medios_patrocinio_mxn":106311},{"mes_anio":"2026-01","plataforma":"X_AppWeb","partidos_local_mes":2,"impresiones_mes":1293621,"interacciones_mes":44759,"engagement_rate_pct":3.46,"clics_boletos_tienda":12533,"valor_medios_patrocinio_mxn":67268},{"mes_anio":"2026-02","plataforma":"Instagram","partidos_local_mes":2,"impresiones_mes":4534954,"interacciones_mes":251236,"engagement_rate_pct":5.54,"clics_boletos_tienda":46479,"valor_medios_patrocinio_mxn":263027},{"mes_anio":"2026-02","plataforma":"TikTok","partidos_local_mes":2,"impresiones_mes":4234889,"interacciones_mes":302371,"engagement_rate_pct":7.14,"clics_boletos_tienda":36285,"valor_medios_patrocinio_mxn":194805},{"mes_anio":"2026-02","plataforma":"YouTube","partidos_local_mes":2,"impresiones_mes":2526617,"interacciones_mes":97780,"engagement_rate_pct":3.87,"clics_boletos_tienda":21023,"valor_medios_patrocinio_mxn":186970},{"mes_anio":"2026-02","plataforma":"X_AppWeb","partidos_local_mes":2,"impresiones_mes":2058490,"interacciones_mes":69577,"engagement_rate_pct":3.38,"clics_boletos_tienda":19482,"valor_medios_patrocinio_mxn":107041},{"mes_anio":"2026-03","plataforma":"Instagram","partidos_local_mes":2,"impresiones_mes":3313705,"interacciones_mes":173638,"engagement_rate_pct":5.24,"clics_boletos_tienda":32123,"valor_medios_patrocinio_mxn":192195},{"mes_anio":"2026-03","plataforma":"TikTok","partidos_local_mes":2,"impresiones_mes":2889790,"interacciones_mes":204597,"engagement_rate_pct":7.08,"clics_boletos_tienda":24552,"valor_medios_patrocinio_mxn":132930},{"mes_anio":"2026-03","plataforma":"YouTube","partidos_local_mes":2,"impresiones_mes":1944918,"interacciones_mes":76824,"engagement_rate_pct":3.95,"clics_boletos_tienda":16517,"valor_medios_patrocinio_mxn":143924},{"mes_anio":"2026-03","plataforma":"X_AppWeb","partidos_local_mes":2,"impresiones_mes":1552749,"interacciones_mes":53570,"engagement_rate_pct":3.45,"clics_boletos_tienda":15000,"valor_medios_patrocinio_mxn":80743},{"mes_anio":"2026-04","plataforma":"Instagram","partidos_local_mes":2,"impresiones_mes":2344274,"interacciones_mes":124247,"engagement_rate_pct":5.3,"clics_boletos_tienda":22986,"valor_medios_patrocinio_mxn":135968},{"mes_anio":"2026-04","plataforma":"TikTok","partidos_local_mes":2,"impresiones_mes":2158502,"interacciones_mes":150879,"engagement_rate_pct":6.99,"clics_boletos_tienda":18105,"valor_medios_patrocinio_mxn":99291},{"mes_anio":"2026-04","plataforma":"YouTube","partidos_local_mes":2,"impresiones_mes":1283976,"interacciones_mes":53157,"engagement_rate_pct":4.14,"clics_boletos_tienda":11429,"valor_medios_patrocinio_mxn":95014},{"mes_anio":"2026-04","plataforma":"X_AppWeb","partidos_local_mes":2,"impresiones_mes":1163177,"interacciones_mes":40013,"engagement_rate_pct":3.44,"clics_boletos_tienda":11204,"valor_medios_patrocinio_mxn":60485}]};
+const AFORO = 46355;
+
+const fmtNum = n => Math.round(n).toLocaleString('es-MX');
+const fmtMxn = n => {
+  if (n >= 1e9) return '$' + (n / 1e6).toLocaleString('es-MX', { maximumFractionDigits: 1 }) + 'M';
+  if (n >= 1e6) return '$' + (n / 1e6).toFixed(1) + 'M';
+  return '$' + Math.round(n).toLocaleString('es-MX');
+};
+const fmtFullMxn = n => '$' + Math.round(n).toLocaleString('es-MX') + ' MXN';
+
+// Populate dropdowns
+const torneos = [...new Set(RAW_DATA.matches.map(m => m.torneo))];
+const fTorneo = document.getElementById('fTorneo');
+torneos.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; fTorneo.appendChild(o); });
+
+const catOrder = ['Clásico Nacional', 'Clásico Tapatío', 'Alta Demanda', 'Media Demanda', 'Regular'];
+const fCat = document.getElementById('fCat');
+catOrder.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; fCat.appendChild(o); });
+
+// Fit OLS Linear Regression dynamically on all 34 matches: y = b0 + b1*cat + b2*wknd + b3*pos
+function fitOLS() {
+  const catMap = { 'Regular': 1, 'Media Demanda': 2, 'Alta Demanda': 3, 'Clásico Tapatío': 4, 'Clásico Nacional': 5 };
+  const X = RAW_DATA.matches.map(m => [1, catMap[m.categoria_rival], m.tipo_jornada === 'Fin de semana' ? 1 : 0, m.posicion_tabla_previa]);
+  const y = RAW_DATA.matches.map(m => m.ocupacion_pct);
+
+  // Compute X^T X (4x4) and X^T y (4x1)
+  const k = 4;
+  const XtX = Array.from({ length: k }, () => Array(k).fill(0));
+  const Xty = Array(k).fill(0);
+  for (let i = 0; i < X.length; i++) {
+    for (let r = 0; r < k; r++) {
+      Xty[r] += X[i][r] * y[i];
+      for (let c = 0; c < k; c++) XtX[r][c] += X[i][r] * X[i][c];
+    }
+  }
+  // Gaussian elimination
+  const A = XtX.map((row, idx) => [...row, Xty[idx]]);
+  for (let i = 0; i < k; i++) {
+    let maxRow = i;
+    for (let r = i + 1; r < k; r++) if (Math.abs(A[r][i]) > Math.abs(A[maxRow][i])) maxRow = r;
+    [A[i], A[maxRow]] = [A[maxRow], A[i]];
+    const piv = A[i][i];
+    for (let c = i; c <= k; c++) A[i][c] /= piv;
+    for (let r = 0; r < k; r++) {
+      if (r !== i) {
+        const f = A[r][i];
+        for (let c = i; c <= k; c++) A[r][c] -= f * A[i][c];
+      }
+    }
+  }
+  const beta = A.map(row => row[k]);
+  const yMean = y.reduce((a, b) => a + b, 0) / y.length;
+  let ssRes = 0, ssTot = 0;
+  for (let i = 0; i < X.length; i++) {
+    const pred = beta[0] + beta[1]*X[i][1] + beta[2]*X[i][2] + beta[3]*X[i][3];
+    ssRes += Math.pow(y[i] - pred, 2);
+    ssTot += Math.pow(y[i] - yMean, 2);
+  }
+  const r2 = 1 - ssRes / ssTot;
+  return { beta, r2 };
+}
+
+const MODEL = fitOLS();
+document.getElementById('modelMeta').innerHTML =
+  `Regresión lineal múltiple ajustada sobre 34 partidos (<strong>R² = ${MODEL.r2.toFixed(3)}</strong>): ` +
+  `Ocupación = ${MODEL.beta[0].toFixed(1)}% ${MODEL.beta[1] >= 0 ? '+' : ''}${MODEL.beta[1].toFixed(1)}×Rival ` +
+  `${MODEL.beta[2] >= 0 ? '+' : ''}${MODEL.beta[2].toFixed(1)}×FinSemana ${MODEL.beta[3] >= 0 ? '+' : ''}${MODEL.beta[3].toFixed(1)}×PosTabla`;
+
+function updateSimulator() {
+  const cat = Number(document.getElementById('sCat').value);
+  const dia = Number(document.getElementById('sDia').value);
+  const pos = Number(document.getElementById('sPos').value);
+  const precio = Number(document.getElementById('sPrecio').value);
+  document.getElementById('sPosVal').textContent = `${pos}° lugar`;
+  document.getElementById('sPrecioVal').textContent = `$${fmtNum(precio)} MXN`;
+
+  const rawOcc = MODEL.beta[0] + MODEL.beta[1]*cat + MODEL.beta[2]*dia + MODEL.beta[3]*pos;
+  const occ = Math.max(48, Math.min(99.5, rawOcc));
+  const asist = Math.round(AFORO * (occ / 100));
+  const taq = asist * precio;
+  const consumo = asist * (185 + (occ / 100) * 75);
+  const tot = taq + consumo;
+
+  document.getElementById('outOcc').textContent = occ.toFixed(1) + '%';
+  document.getElementById('outAsist').textContent = fmtNum(asist);
+  document.getElementById('outTaq').textContent = fmtMxn(taq);
+  document.getElementById('outTot').textContent = fmtMxn(tot);
+
+  let rec = '';
+  if (occ >= 90) {
+    rec = '<strong>Estrategia sugerida (Alta Demanda):</strong> Maximizar ingreso con precios dinámicos, paquetes VIP/hospitality y activaciones premium de patrocinadores en estadio y redes.';
+  } else if (occ >= 78) {
+    rec = '<strong>Estrategia sugerida (Demanda Sólida):</strong> Impulsar venta cruzada (boletos + tienda oficial) y campañas segmentadas en Instagram/App 7 días antes del partido.';
+  } else {
+    rec = '<strong>Alerta comercial (Ocupación &lt; 78%):</strong> Activar promociones 2x1 / combos familiares y campaña de conversión en TikTok + patrocinadores para cerrar brecha de asistencia.';
+  }
+  document.getElementById('outRec').innerHTML = rec;
+}
+
+['sCat', 'sDia', 'sPos', 'sPrecio'].forEach(id => document.getElementById(id).addEventListener('input', updateSimulator));
+
+function renderDashboard() {
+  const tVal = document.getElementById('fTorneo').value;
+  const jVal = document.getElementById('fJornada').value;
+  const cVal = document.getElementById('fCat').value;
+
+  const filtered = RAW_DATA.matches.filter(m =>
+    (tVal === 'ALL' || m.torneo === tVal) &&
+    (jVal === 'ALL' || m.tipo_jornada === jVal) &&
+    (cVal === 'ALL' || m.categoria_rival === cVal)
+  );
+
+  if (filtered.length === 0) {
+    document.getElementById('kOcc').textContent = 'Sin datos';
+    document.getElementById('kAsist').textContent = '0';
+    document.getElementById('kIng').textContent = '$0';
+    document.getElementById('kEmv').textContent = '$0';
+    document.getElementById('kEng').textContent = '0%';
+    document.getElementById('matchTableBody').innerHTML = '<tr><td colspan="10" style="text-align:center; padding:18px;">No hay partidos para esta combinación de filtros.</td></tr>';
+    return;
+  }
+
+  const n = filtered.length;
+  const avgOcc = filtered.reduce((s, m) => s + m.ocupacion_pct, 0) / n;
+  const sumAsist = filtered.reduce((s, m) => s + m.asistencia, 0);
+  const sumIng = filtered.reduce((s, m) => s + m.ingreso_comercial_estadio_mxn, 0);
+  const sumEmv = filtered.reduce((s, m) => s + m.valor_exposicion_patrocinadores_mxn, 0);
+  const sumAct = filtered.reduce((s, m) => s + m.activaciones_patrocinador, 0);
+  const avgEng = filtered.reduce((s, m) => s + m.engagement_rate_pct, 0) / n;
+  const sumImp = filtered.reduce((s, m) => s + m.impresiones_digitales, 0);
+
+  document.getElementById('kOcc').textContent = avgOcc.toFixed(1) + '%';
+  document.getElementById('kOccSub').textContent = `Promedio ${fmtNum(sumAsist / n)} asistentes/partido`;
+  document.getElementById('kAsist').textContent = fmtNum(sumAsist);
+  document.getElementById('kPartidos').textContent = `${n} partidos en Estadio Akron`;
+  document.getElementById('kIng').textContent = fmtMxn(sumIng);
+  document.getElementById('kIngCap').textContent = `Ingreso medio: $${fmtNum(sumIng / sumAsist)} MXN/asistente`;
+  document.getElementById('kEmv').textContent = fmtMxn(sumEmv);
+  document.getElementById('kEmvAct').textContent = `${fmtNum(sumAct)} activaciones (${fmtMxn(sumEmv / sumAct)}/act.)`;
+  document.getElementById('kEng').textContent = avgEng.toFixed(2) + '%';
+  document.getElementById('kImp').textContent = `${(sumImp / 1e6).toFixed(1)}M impresiones totales`;
+
+  // Category bars
+  const catDiv = document.getElementById('catBars');
+  catDiv.innerHTML = '';
+  catOrder.forEach(cat => {
+    const arr = filtered.filter(m => m.categoria_rival === cat);
+    if (!arr.length) return;
+    const occ = arr.reduce((s, m) => s + m.ocupacion_pct, 0) / arr.length;
+    const ing = arr.reduce((s, m) => s + m.ingreso_comercial_estadio_mxn, 0) / arr.length;
+    const isClassic = cat.includes('Clásico');
+    catDiv.innerHTML += `
+      <div class="bar-row">
+        <div class="bar-head">
+          <strong>${cat} (${arr.length})</strong>
+          <span>${occ.toFixed(1)}% ocup. • ${fmtMxn(ing)}/partido</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill ${isClassic ? 'red' : ''}" style="width:${occ.toFixed(1)}%"></div></div>
+      </div>`;
+  });
+
+  // Weekend vs weekday gap
+  const wknd = filtered.filter(m => m.tipo_jornada === 'Fin de semana');
+  const wkdy = filtered.filter(m => m.tipo_jornada === 'Entre semana');
+  const gapDiv = document.getElementById('jornadaGap');
+  if (wknd.length && wkdy.length) {
+    const o1 = wknd.reduce((s, m) => s + m.ocupacion_pct, 0) / wknd.length;
+    const o2 = wkdy.reduce((s, m) => s + m.ocupacion_pct, 0) / wkdy.length;
+    gapDiv.innerHTML = `<div style="display:flex; justify-content:space-between; font-size:12.5px;">
+      <span><strong>Fin de semana (${wknd.length}):</strong> ${o1.toFixed(1)}%</span>
+      <span><strong>Entre semana (${wkdy.length}):</strong> ${o2.toFixed(1)}%</span>
+      <span style="color:var(--red); font-weight:700;">Brecha: -${(o1 - o2).toFixed(1)} pts %</span>
+    </div>`;
+  } else {
+    gapDiv.innerHTML = `<div style="font-size:12px; color:var(--muted);">Mostrando únicamente partidos de: <strong>${jVal}</strong></div>`;
+  }
+
+  // Digital platforms filtered by active months
+  const activeMonths = new Set(filtered.map(m => m.mes_anio));
+  const digFiltered = RAW_DATA.digital.filter(d => activeMonths.has(d.mes_anio));
+  const plats = ['Instagram', 'TikTok', 'YouTube', 'X_AppWeb'];
+  const platLabels = { 'Instagram': 'Instagram', 'TikTok': 'TikTok', 'YouTube': 'YouTube', 'X_AppWeb': 'X / App & Web' };
+  const platGrid = document.getElementById('platGrid');
+  platGrid.innerHTML = '';
+  plats.forEach(p => {
+    const arr = digFiltered.filter(d => d.plataforma === p);
+    if (!arr.length) return;
+    const imp = arr.reduce((s, d) => s + d.impresiones_mes, 0);
+    const eng = arr.reduce((s, d) => s + d.engagement_rate_pct, 0) / arr.length;
+    const clics = arr.reduce((s, d) => s + d.clics_boletos_tienda, 0);
+    const val = arr.reduce((s, d) => s + d.valor_medios_patrocinio_mxn, 0);
+    platGrid.innerHTML += `
+      <div class="plat-box">
+        <h3>${platLabels[p]} <span style="color:var(--red); font-size:12px;">${eng.toFixed(1)}% ER</span></h3>
+        <div class="plat-metric"><span>Impresiones:</span><strong>${(imp/1e6).toFixed(1)}M</strong></div>
+        <div class="plat-metric"><span>Clics boletos/tienda:</span><strong>${fmtNum(clics)}</strong></div>
+        <div class="plat-metric"><span>Valor medios:</span><strong>${fmtMxn(val)}</strong></div>
+      </div>`;
+  });
+
+  // Timeline SVG chart
+  const W = Math.max(760, filtered.length * 32 + 60);
+  const H = 220;
+  const padL = 42, padR = 16, padT = 18, padB = 46;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const barW = Math.min(24, (plotW / filtered.length) * 0.68);
+  const step = plotW / filtered.length;
+  const y85 = padT + plotH * (1 - 0.85);
+
+  let svg = `<svg width="100%" viewBox="0 0 ${W} ${H}" style="min-width:640px;">`;
+  [0, 25, 50, 75, 100].forEach(pct => {
+    const y = padT + plotH * (1 - pct / 100);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E2E8F0" stroke-width="1"/>`;
+    svg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748B">${pct}%</text>`;
+  });
+  filtered.forEach((m, i) => {
+    const x = padL + i * step + (step - barW) / 2;
+    const h = plotH * (m.ocupacion_pct / 100);
+    const y = padT + plotH - h;
+    const col = m.tipo_jornada === 'Entre semana' ? '#C8102E' : '#1B3A6B';
+    const lbl = m.rival.length > 7 ? m.rival.slice(0, 6) + '.' : m.rival;
+    svg += `<g>
+      <title>${m.fecha} | Chivas vs ${m.rival} (${m.dia_semana}) — Ocupación: ${m.ocupacion_pct}% | Asistencia: ${fmtNum(m.asistencia)} | Ingreso: ${fmtFullMxn(m.ingreso_comercial_estadio_mxn)}</title>
+      <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${col}" opacity="0.92"/>
+      <text x="${(x + barW/2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">${Math.round(m.ocupacion_pct)}%</text>
+      <text x="${(x + barW/2).toFixed(1)}" y="${H - 28}" text-anchor="middle" font-size="8.5" fill="#475569" transform="rotate(-32 ${(x + barW/2).toFixed(1)} ${H - 28})">${lbl}</text>
+    </g>`;
+  });
+  svg += `<line x1="${padL}" y1="${y85}" x2="${W - padR}" y2="${y85}" stroke="#0F766E" stroke-width="1.6" stroke-dasharray="5,4"/>`;
+  svg += `<rect x="${W - padR - 56}" y="${padT - 14}" width="56" height="15" rx="3" fill="#ECFDF5" stroke="#0F766E" stroke-width="0.8"/>`;
+  svg += `<text x="${W - padR - 28}" y="${padT - 3.5}" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F766E">Meta 85%</text>`;
+  svg += `</svg>`;
+  document.getElementById('timelineChart').innerHTML = svg;
+
+  // Table rows
+  const tbody = document.getElementById('matchTableBody');
+  tbody.innerHTML = filtered.map(m => {
+    const cls = m.ocupacion_pct >= 90 ? 'pill-high' : (m.ocupacion_pct >= 75 ? 'pill-mid' : 'pill-low');
+    return `<tr>
+      <td>${m.fecha}</td>
+      <td>${m.torneo}</td>
+      <td><strong>${m.rival}</strong></td>
+      <td>${m.categoria_rival}</td>
+      <td>${m.dia_semana} ${m.horario}</td>
+      <td>${fmtNum(m.asistencia)}</td>
+      <td><span class="pill ${cls}">${m.ocupacion_pct.toFixed(1)}%</span></td>
+      <td>${fmtMxn(m.ingreso_comercial_estadio_mxn)}</td>
+      <td>${m.engagement_rate_pct.toFixed(2)}%</td>
+      <td>${fmtMxn(m.valor_exposicion_patrocinadores_mxn)}</td>
+    </tr>`;
+  }).join('');
+}
+
+['fTorneo', 'fJornada', 'fCat'].forEach(id => document.getElementById(id).addEventListener('change', renderDashboard));
+document.getElementById('btnReset').addEventListener('click', () => {
+  document.getElementById('fTorneo').value = 'ALL';
+  document.getElementById('fJornada').value = 'ALL';
+  document.getElementById('fCat').value = 'ALL';
+  renderDashboard();
+});
+
+renderDashboard();
+updateSimulator();
+</script>
+</body>
+</html>
